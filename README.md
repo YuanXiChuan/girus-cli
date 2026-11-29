@@ -450,3 +450,33 @@ A: Sim, após o download inicial das imagens, o GIRUS opera localmente sem neces
 
 **Q: Posso contribuir com novos laboratórios para o projeto?**  
 A: Definitivamente! Contribuições são bem-vindas e valorizadas. Consulte a seção ["Contribuição e Comunidade"](#contribui%C3%A7%C3%A3o-e-comunidade) para detalhes.
+
+
+## Preventing Connection Leaks
+
+A leaked connection eventually exhausts the pool → all requests hang.
+
+### HikariCP Leak Detection
+```yaml
+spring:
+  datasource:
+    hikari:
+      leak-detection-threshold: 60000  # Log if held > 60s
+```
+
+### What a leak looks like
+```
+WARN  [HikariPool-1] Connection leak detection triggered for connection ...
+  java.lang.Exception: Connection stack trace
+    at com.example.Repo.findAll(Repo.java:42)
+    ...
+```
+
+### Common Causes
+1. ❌ Manual `Connection c = dataSource.getConnection()` without try-with-resources
+2. ❌ Streaming ResultSet not closed
+3. ❌ Transaction `@Transactional` on very slow operations
+4. ✅ **Fix**: Use Spring Data JPA — it manages connections for you
+
+### Verify pool health
+`/actuator/health` shows `db` status. `hikaricp_connections_active` metric.
