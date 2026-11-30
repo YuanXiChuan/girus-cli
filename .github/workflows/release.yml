@@ -39,7 +39,7 @@ jobs:
           go-version-file: './go.mod'
           check-latest: true
 
-      - uses: sigstore/cosign-installer@v4.1.3
+      - uses: sigstore/cosign-installer@v4.1.4
 
       - uses: anchore/sbom-action/download-syft@v0.24.3 # v0.20.10
 
